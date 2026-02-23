@@ -47,7 +47,7 @@ public class RobotContainer {
   // private final USBcamera camera = new UsbCamera(null);
   public final Vision m_Vision = new Vision(drivebase, "limelight");
 
-  public final Climber Climber = new Climber();
+  // public final Climber Climber = new Climber();
   private boolean slowMode = false;
   // public final Shooter Lebron_James = new Shooter();
 
@@ -125,16 +125,17 @@ public class RobotContainer {
     // .whileTrue(new RunCommand(() ->  m_Intake.setSpeed(m_driverController.getRightTriggerAxis()* -0.2)))
     // .onFalse(new InstantCommand(() ->  m_Intake.setSpeed(0)));
 
-    m_driverController.b().onTrue(Climber.SetDirection(0.2));
-    m_driverController.a().onTrue(Climber.SetDirection(-0.2));
-    m_driverController.x().onTrue(Climber.SetDirection(0));
+    // m_driverController.b().onTrue(Climber.SetDirection(0.2));
+    // m_driverController.a().onTrue(Climber.SetDirection(-0.2));
+    // m_driverController.x().onTrue(Climber.SetDirection(0));
 
     m_driverController.leftStick().
     whileTrue(new RunCommand(() -> Constants.OperatorConstants.presicionSpeed = Constants.OperatorConstants.precisionSpeedFinalValue))
     .onFalse(new InstantCommand(() -> Constants.OperatorConstants.presicionSpeed = 1));
+
     
   
-    // m_driverController.y().toggleOnTrue(m_Vision.AlignToAprilTag(drivebase));
+    // m_driverController.y().toggleOnTrue(m_Vision.AlignToAprilTag(driveFieldOrientedAngularVelocity, driveFieldOrientedDirectAngle));
 
     
     
@@ -181,4 +182,5 @@ public class RobotContainer {
 
     return new PathPlannerAuto("New Auto");
   }
+   
 }

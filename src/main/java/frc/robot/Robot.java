@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo.Id;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 
 import edu.wpi.first.wpilibj.TimedRobot;
@@ -124,6 +125,7 @@ public class Robot extends TimedRobot
   /** This function is called p eriodically during operator control. */
   @Override
   public void teleopPeriodic() {
+    System.out.println(m_robotContainer.m_Vision.getID());
 
 
     // System.out.println("Encoder Elevator Absolute Position: " + getAbsPos(encoder));

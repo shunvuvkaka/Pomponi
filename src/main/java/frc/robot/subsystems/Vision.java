@@ -1,12 +1,20 @@
 package frc.robot.subsystems;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.LimelightHelpers;
+import swervelib.SwerveInputStream;
+import frc.robot.Constants.OperatorConstants;
+import frc.robot.Constants;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 
 public class Vision {
     private final String limelightName;
@@ -29,12 +37,6 @@ public class Vision {
         LimelightHelpers.setLEDMode_ForceOn(limelightName);
     }
 
-    
-
-    // Default constructor uses "limelight" as the limelight name
-    public Vision(SwerveSubSystem swerve) {
-        this(swerve, "limelight");
-    }
 
     /**
      * Gets the latest AprilTag pose in the camera frame.
@@ -43,6 +45,11 @@ public class Vision {
     public Pose3d getAprilTagPose() {
         // Be defensive: may return null if no target
         return LimelightHelpers.getTargetPose3d_CameraSpace(limelightName);
+    }
+
+    public double getID()
+    {
+        return (LimelightHelpers.getFiducialID(this.limelightName));
     }
     /*
      * <summary>
@@ -94,7 +101,7 @@ public class Vision {
     public double getDistanceMeters() {
         Pose3d tagPose = getAprilTagPose();
         if (tagPose == null) return -1;
-        double x = tagPose.getX();
+        double x = tagPose.getX();//this is wrong btw
         double y = tagPose.getY();
         return Math.hypot(x, y); // sqrt(x^2 + z^2)
 
@@ -106,39 +113,18 @@ public class Vision {
      * @return ChassisSpeeds to be applied to the swerve drive.
      */
     public ChassisSpeeds getAprilTagMovement() {
+    
         Pose3d tagPose = getAprilTagPose();
         if (tagPose == null) {
             // No target detected; stop
             return new ChassisSpeeds(0, 0, 0);
         }
-
-        double x = tagPose.getX();
-        double y = tagPose.getY();
-
-        // Compute planar distance to tag
-        double distance = Math.hypot(x, y);
-
-        // Stop if within threshold
-        if (distance <= DISTANCE_THRESHOLD_METERS) {
-            return new ChassisSpeeds(0, 0, 0);
-        }
         
-        // Translate toward tag (scale applied)
-        // Depending on your field orientation, you may need to invert x/y.
-        double forwardSpeed = x * TRANSLATION_SCALE; // negative if positive x means tag is ahead
-        double strafeSpeed  = y * TRANSLATION_SCALE; // adjust sign as needed for your frame
-
+        
         // Rotation: try to align yaw to face the tag (use Z of Rotation3d as yaw)
         double yawError = getAngleRadians(); // radians
         double rotationalSpeed = 0.0;
         rotationalSpeed = -yawError * ROTATION_SCALE;
-        
-
-        // Optional small cap on speeds to avoid overshoot
-        double maxAbs = 1.0;
-        
-        // If you want to bias linear velocities a bit (e.g., reduce when rotation is high),
-        // you can apply additional logic here.
 
         return new ChassisSpeeds(0, 0, rotationalSpeed);
     }
@@ -150,8 +136,8 @@ public class Vision {
     /**
      * Moves the swerve drive toward and aligns to the detected AprilTag.
      */
-    public void moveTowardAprilTag() {
-        swerve.driveFieldOriented(getAprilTagMovement());
+    public void AlignToAprilTag() {
+       getAprilTagMovement();
     }
 
     /**
@@ -164,21 +150,20 @@ public class Vision {
      * Change this to add whatever changes or updates you want to happen periodically. (20ms)
      */
     public void update() {
-        Pose3d tagPose = getAprilTagPose();
-        if (tagPose != null && Math.abs(getAngleRadians()) > ANGLE_THRESHOLD_RADIANS) {
-            moveTowardAprilTag();
-        }
+        
     }
 
-    public Command AlignToAprilTag(SwerveSubSystem drivebase)
+    public Command AlignToAprilTag(SwerveSubSystem swerveDrive)
     {
-        return new RunCommand(() -> {
-            Pose3d tagPose = getAprilTagPose();
-            if (tagPose != null) {
-                moveTowardAprilTag();
-                
-            }
-        }, drivebase);
+        return new ConditionalCommand(new RunCommand(() -> {AlignToAprilTag();}, swerveDrive) , null, () -> {
+            double distance = getAngleRadians();
+            return Math.abs(distance) >= ANGLE_THRESHOLD_RADIANS;
+        });
+    }
+
+    public ParallelCommandGroup AlignToAprilTag(Command driveAngular, Command driveDirect)
+    {
+        return new ParallelCommandGroup(AlignToAprilTag(this.swerve), driveAngular, driveDirect);
     }
 
 }
