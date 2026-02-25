@@ -1,7 +1,7 @@
 {
   "location": {
     "front": -12.125,
-    "left": 12.125
+    "left": 9.125
   },
   "absoluteEncoderOffset":234.66796875,
   "drive": {
@@ -23,7 +23,7 @@
     
   },
   "inverted": {
-    "drive": false,
+    "drive": true,
     "angle": true
   },
   "absoluteEncoderInverted": false

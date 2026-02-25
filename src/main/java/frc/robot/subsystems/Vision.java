@@ -163,6 +163,7 @@ public class Vision {
 
     public ParallelCommandGroup AlignToAprilTag(Command driveAngular, Command driveDirect)
     {
+        // public final Command driveDirectCommand = this.swerve.driveFieldOriented(driveDirect);
         return new ParallelCommandGroup(AlignToAprilTag(this.swerve), driveAngular, driveDirect);
     }
 
