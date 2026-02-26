@@ -22,10 +22,12 @@ import frc.robot.commands.ExampleCommand;
 // import frc.robot.subsystems.EjectorSubsystem;
 // import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.ExampleSubsystem;
+import frc.robot.subsystems.LinearActuator;
 import frc.robot.subsystems.SwerveSubSystem;
 import frc.robot.subsystems.Vision;
 import swervelib.SwerveInputStream;
 import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.LinearActuator;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -50,7 +52,7 @@ public class RobotContainer {
   public final Climber Climber = new Climber();
   private boolean slowMode = false;
   // public final Shooter Lebron_James = new Shooter();
-
+  private final LinearActuator m_linearActuator = new LinearActuator();
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -127,7 +129,9 @@ public class RobotContainer {
 
     m_driverController.b().onTrue(Climber.SetDirection(0.2));
     m_driverController.a().onTrue(Climber.SetDirection(-0.2));
-    m_driverController.x().onTrue(Climber.SetDirection(0));
+    // m_driverController.x().onTrue(Climber.SetDirection(0));
+    m_driverController.x().onTrue(new InstantCommand(() -> m_linearActuator.setPosition(1.0)));
+    m_driverController.y().onTrue(new InstantCommand(() -> m_linearActuator.setPosition(0.0)));
 
     m_driverController.leftStick().
     whileTrue(new RunCommand(() -> Constants.OperatorConstants.presicionSpeed = Constants.OperatorConstants.precisionSpeedFinalValue))
