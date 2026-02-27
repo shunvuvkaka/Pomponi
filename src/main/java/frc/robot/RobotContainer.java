@@ -52,7 +52,8 @@ public class RobotContainer {
   public final Climber Climber = new Climber();
   private boolean slowMode = false;
   // public final Shooter Lebron_James = new Shooter();
-  private final LinearActuator m_linearActuator = new LinearActuator();
+  private final LinearActuator m_linearActuator1 = new LinearActuator(0);//change dumbfuck
+  private final LinearActuator m_LinearActuator2 = new LinearActuator(1);//change also dumbfuck
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -130,9 +131,7 @@ public class RobotContainer {
     m_driverController.b().onTrue(Climber.SetDirection(0.2));
     m_driverController.a().onTrue(Climber.SetDirection(-0.2));
     // m_driverController.x().onTrue(Climber.SetDirection(0));
-    m_driverController.x().onTrue(new InstantCommand(() -> m_linearActuator.setPosition(1.0)));
-    m_driverController.y().onTrue(new InstantCommand(() -> m_linearActuator.setPosition(0.0)));
-
+    
     m_driverController.leftStick().
     whileTrue(new RunCommand(() -> Constants.OperatorConstants.presicionSpeed = Constants.OperatorConstants.precisionSpeedFinalValue))
     .onFalse(new InstantCommand(() -> Constants.OperatorConstants.presicionSpeed = 1));
